@@ -31,6 +31,7 @@
   .spotlight{position:absolute;width:60%;height:40%;border-radius:50%;filter:blur(70px);opacity:.65;mix-blend-mode:screen;animation:float 6s ease-in-out infinite}
   @keyframes float{50%{transform:translateY(-16px) scale(1.15)}}
   svg.gtr{height:205px;filter:drop-shadow(0 14px 26px rgba(0,0,0,.5));z-index:2}
+  .gtr-photo{position:absolute;inset:6px;width:calc(100% - 12px);height:calc(100% - 12px);object-fit:contain;z-index:3;display:none;background:rgba(16,11,25,.35);border-radius:10px}
   .brand{text-align:center;font-size:13px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin:-4px 0 2px}
   .gname{text-align:center;font-size:30px;margin:0;font-weight:700}
   .finish{text-align:center;color:var(--accent);font-weight:600;margin:2px 0 10px}
@@ -59,7 +60,7 @@
     <p class="hint">Не любишь даты — просто выбери знак ниже.</p>
     <div class="signs" id="signs"></div>
     <div class="result" id="result">
-      <div class="guitar-stage" id="stage"><div class="stage-bg"></div><div class="spotlight" id="spot"></div><svg class="gtr" id="gtr" viewBox="0 0 320 205" xmlns="http://www.w3.org/2000/svg"></svg></div>
+      <div class="guitar-stage" id="stage"><div class="stage-bg"></div><div class="spotlight" id="spot"></div><svg class="gtr" id="gtr" viewBox="0 0 320 205" xmlns="http://www.w3.org/2000/svg"></svg><img class="gtr-photo" id="gtrphoto" hidden="" onerror="this.style.display='none';this.hidden=true"></div>
       <div class="brand" id="brand"></div><h2 class="gname" id="gname"></h2><div class="finish" id="finish"></div>
       <div class="price" id="price"></div>
       <div class="specs" id="specs"></div>
@@ -90,6 +91,19 @@ const SIGNS_EL=document.getElementById("signs");
 ZOD.forEach(z=>{const b=document.createElement("button");b.className="sign";b.innerHTML='<span class="em">'+z.em+'</span><span class="nm">'+z.nm+"</span>";b.onclick=()=>pick(z,b);SIGNS_EL.appendChild(b);});
 const dateEl=document.getElementById("date"),goBtn=document.getElementById("go"),resEl=document.getElementById("result");
 let current=null;
+const PHOTO={
+ lp:"https://raw.githubusercontent.com/insaneidol-espi/guitar-scope/main/lp.jpg",
+ strat:"https://raw.githubusercontent.com/insaneidol-espi/guitar-scope/main/strat.jpg",
+ jazz:"https://raw.githubusercontent.com/insaneidol-espi/guitar-scope/main/jazz.jpg",
+ eclipse:"https://raw.githubusercontent.com/insaneidol-espi/guitar-scope/main/eclipse.jpg",
+ rick:"https://raw.githubusercontent.com/insaneidol-espi/guitar-scope/main/rick.jpg",
+ tele:"https://raw.githubusercontent.com/insaneidol-espi/guitar-scope/main/tele.jpg",
+ sg:"https://raw.githubusercontent.com/insaneidol-espi/guitar-scope/main/sg.jpg",
+ falcon:"https://raw.githubusercontent.com/insaneidol-espi/guitar-scope/main/falcon.jpg",
+ rg:"https://raw.githubusercontent.com/insaneidol-espi/guitar-scope/main/rg.jpg",
+ prs:"https://raw.githubusercontent.com/insaneidol-espi/guitar-scope/main/prs.jpg",
+ dane:"https://raw.githubusercontent.com/insaneidol-espi/guitar-scope/main/dane.jpg"
+};
 function zodiacFromDate(d){const m=d.getMonth()+1,dd=d.getDate(),t=m*100+dd;
  if(t>=321&&t<=419)return"ari";if(t>=420&&t<=520)return"tau";if(t>=521&&t<=620)return"gem";if(t>=621&&t<=722)return"can";if(t>=723&&t<=822)return"leo";if(t>=823&&t<=922)return"vir";if(t>=923&&t<=1022)return"lib";if(t>=1023&&t<=1121)return"sco";if(t>=1122&&t<=1221)return"sag";if(t>=1222||t<=119)return"cap";if(t>=120&&t<=218)return"aqu";if(t>=219&&t<=320)return"pis";return"pis";}
 const byKey=Object.fromEntries(ZOD.map(z=>[z.key,z]));let byKeyTmp=byKey;
@@ -161,6 +175,9 @@ function render(z){const g=z.guitar,c=z.color;
  document.getElementById("gname").textContent=g.model;
  document.getElementById("finish").textContent="Отделка: "+g.finish;
  document.getElementById("price").innerHTML="\u2248 "+z.rub+'<small>электрогитары той же модели, РФ \u00b7 конец 2026 \u00b7 ориентир</small>';
+  const ph=document.getElementById("gtrphoto");
+  if(PHOTO[g.kind]&&!ph.dataset.fail){ph.src=PHOTO[g.kind]+"?v=1";ph.hidden=false;ph.style.display="block";} else {ph.hidden=true;ph.style.display="none";}
+  ph.onerror=function(){ph.hidden=true;ph.style.display="none";ph.dataset.fail="1";};
  document.getElementById("spot").style.background="radial-gradient(circle, "+c+" 0%, transparent 60%)";
  document.getElementById("gtr").innerHTML=guitarSVG(g.kind,c).replace('<svg class="gtr" viewBox="0 0 320 205" xmlns="http://www.w3.org/2000/svg">',"");
  const specEl=document.getElementById("specs");specEl.innerHTML="";
