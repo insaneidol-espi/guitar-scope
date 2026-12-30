@@ -5,283 +5,175 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Гитароскоп — электрогитара по гороскопу</title>
 <style>
-  :root{
-    --bg:#0d0a14; --panel:#171222; --ink:#efe7fb; --muted:#9a8db8;
-    --accent:#ff5c8a; --accent2:#7c5cff; --line:rgba(255,255,255,.08);
-  }
-  *{box-sizing:border-box}
-  html,body{margin:0;height:100%}
-  body{
-    font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
-    background:radial-gradient(1200px 600px at 80% -10%, #2a1b3a 0%, var(--bg) 55%);
-    color:var(--ink); overflow-x:hidden;
-    background-attachment:fixed;
-  }
-  .stars{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5}
-  .stars span{position:absolute;border-radius:50%;background:#fff;animation:tw 3s infinite ease-in-out}
+  :root{ --bg:#0d0a14; --panel:#171222; --ink:#efe7fb; --muted:#9a8db8; --accent:#ff5c8a; --accent2:#7c5cff; --line:rgba(255,255,255,.08); }
+  *{box-sizing:border-box} html,body{margin:0;height:100%}
+  body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:radial-gradient(1200px 600px at 80% -10%,#2a1b3a 0%,var(--bg) 55%);color:var(--ink);overflow-x:hidden;background-attachment:fixed}
+  .stars{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5}.stars span{position:absolute;border-radius:50%;background:#fff;animation:tw 3s infinite ease-in-out}
   @keyframes tw{0%,100%{opacity:.15}50%{opacity:.9}}
-  .wrap{position:relative;z-index:1;max-width:960px;margin:0 auto;padding:32px 20px 80px}
-  h1{font-size:clamp(26px,5vw,44px);letter-spacing:.5px;margin:0 0 4px;
-    background:linear-gradient(90deg,var(--accent),var(--accent2));
-    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .wrap{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:clamp(26px,5vw,44px);letter-spacing:.5px;margin:0 0 4px;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
   .sub{color:var(--muted);margin:0 0 26px;font-size:15px}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:22px;
-    padding:26px;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:26px;box-shadow:0 30px 80px rgba(0,0,0,.45)}
   .input-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
-  input[type=date]{flex:1;min-width:170px;background:#0f0b16;color:var(--ink);
-    border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px}
+  input[type=date]{flex:1;min-width:170px;background:#0f0b16;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px}
   input[type=date]::-webkit-calendar-picker-indicator{filter:invert(.85)}
-  button{cursor:pointer;border:none;border-radius:12px;padding:12px 22px;font-size:15px;
-    font-weight:600;background:linear-gradient(90deg,var(--accent),var(--accent2));
-    color:#fff;box-shadow:0 8px 24px rgba(255,92,138,.35);transition:transform .15s}
+  button{cursor:pointer;border:none;border-radius:12px;padding:12px 22px;font-size:15px;font-weight:600;background:linear-gradient(90deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 8px 24px rgba(255,92,138,.35);transition:transform .15s}
   button:hover{transform:translateY(-2px)}
   .hint{color:var(--muted);font-size:13px;margin:14px 0 0}
-  .signs{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));
-    gap:10px;margin-top:24px}
-  .sign{border:1px solid var(--line);background:#110c1a;border-radius:14px;
-    text-align:center;padding:12px 6px 10px;cursor:pointer;transition:.2s;user-select:none}
-  .sign .nm{font-size:11px;color:var(--muted);display:block;margin-top:4px;letter-spacing:.3px}
-  .sign .em{font-size:24px;line-height:1.1}
-  .sign:hover{border-color:rgba(255,92,138,.6);transform:translateY(-2px)}
-  .sign.on{border-color:var(--accent);box-shadow:0 0 0 2px rgba(255,92,138,.25)}
-  .result{margin-top:28px;display:none;animation:rise .5s ease both}
+  .signs{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:10px;margin-top:24px}
+  .sign{border:1px solid var(--line);background:#110c1a;border-radius:14px;text-align:center;padding:12px 6px 10px;cursor:pointer;transition:.2s;user-select:none}
+  .sign .nm{font-size:11px;color:var(--muted);display:block;margin-top:4px;letter-spacing:.3px}.sign .em{font-size:24px;line-height:1.1}
+  .sign:hover{border-color:rgba(255,92,138,.6);transform:translateY(-2px)}.sign.on{border-color:var(--accent);box-shadow:0 0 0 2px rgba(255,92,138,.25)}
+  .result{margin-top:28px;display:none;animation:rise .5s ease both}.result.show{display:block}
   @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-  .result.show{display:block}
-  .guitar-stage{height:230px;display:flex;align-items:flex-end;justify-content:center;
-    position:relative;overflow:hidden;border-radius:16px;margin-bottom:18px}
-  .stage-bg{position:absolute;inset:0;background:radial-gradient(circle at 50% 120%, rgba(255,255,255,.14), rgba(255,255,255,.02) 55%, transparent 80%)}
-  .spotlight{position:absolute;width:60%;height:40%;border-radius:50%;
-    filter:blur(60px);opacity:.7;mix-blend-mode:screen;animation:float 6s ease-in-out infinite}
+  .guitar-stage{height:230px;display:flex;align-items:flex-end;justify-content:center;position:relative;overflow:hidden;border-radius:16px;margin-bottom:14px}
+  .stage-bg{position:absolute;inset:0;background:radial-gradient(circle at 50% 120%,rgba(255,255,255,.14),rgba(255,255,255,.02) 55%,transparent 80%)}
+  .spotlight{position:absolute;width:60%;height:40%;border-radius:50%;filter:blur(70px);opacity:.65;mix-blend-mode:screen;animation:float 6s ease-in-out infinite}
   @keyframes float{50%{transform:translateY(-16px) scale(1.15)}}
-  svg.gtr{height:200px;filter:drop-shadow(0 14px 26px rgba(0,0,0,.55));z-index:2}
-  .brand{text-align:center;font-size:13px;letter-spacing:3px;text-transform:uppercase;
-    color:var(--muted);margin:-6px 0 4px}
+  svg.gtr{height:205px;filter:drop-shadow(0 14px 26px rgba(0,0,0,.5));z-index:2}
+  .brand{text-align:center;font-size:13px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin:-4px 0 2px}
   .gname{text-align:center;font-size:30px;margin:0;font-weight:700}
-  .finish{text-align:center;color:var(--accent);font-weight:600;margin:2px 0 16px}
+  .finish{text-align:center;color:var(--accent);font-weight:600;margin:2px 0 10px}
+  .price{text-align:center;font-size:16px;font-weight:700;margin:0 0 14px}.price small{font-size:12px;font-weight:400;color:var(--muted);display:block;margin-top:2px}
   .specs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
   .spec{background:#110c1a;border:1px solid var(--line);border-radius:12px;padding:14px}
   .spec .k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:1px}
-  .spec .v{font-size:16px;font-weight:600;margin-top:3px}
-  .reading{background:#110c1a;border:1px solid var(--line);border-radius:16px;
-    padding:18px 20px;line-height:1.6;font-size:15px;color:var(--ink)}
+  .spec .v{font-size:16px;font-weight:600;margin-top:3px}.spec.price-s .v{color:var(--accent)}
+  .reading{background:#110c1a;border:1px solid var(--line);border-radius:16px;padding:18px 20px;line-height:1.6;font-size:15px;color:var(--ink)}
   .reading .who{color:var(--accent);font-weight:700}
   .actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
-  .ghost{background:transparent;border:1px solid var(--line);color:var(--ink);
-    box-shadow:none;font-weight:500}
-  .ghost:hover{border-color:rgba(255,92,138,.5)}
-  .foot{margin-top:26px;text-align:center;color:var(--muted);font-size:12px}
-  .confetti{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}
-  .confetti i{position:absolute;top:-8px;animation:fall linear forwards}
+  .ghost{background:transparent;border:1px solid var(--line);color:var(--ink);box-shadow:none;font-weight:500}.ghost:hover{border-color:rgba(255,92,138,.5)}
+  .foot{margin-top:26px;text-align:center;color:var(--muted);font-size:12px;line-height:1.5}
+  .confetti{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}.confetti i{position:absolute;top:-8px;animation:fall linear forwards}
   @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
-  @media(max-width:520px){.card{padding:18px}.guitar-stage{height:170px}svg.gtr{height:140px}}
+  @media(max-width:520px){.card{padding:18px}.guitar-stage{height:170px}svg.gtr{height:145px}}
 </style>
 </head>
 <body>
 <div class="stars" id="stars"></div>
-
 <div class="wrap">
   <h1>Гитароскоп</h1>
-  <p class="sub">Электрогитара, которую выбрали для тебя звёзды. Введи дату рождения или коснись своего знака.</p>
-
+  <p class="sub">Электрогитара, которую выбрали для тебя звёзды — теперь с узнаваемым силуэтом модели и ценой в рублях.</p>
   <div class="card">
-    <div class="input-row">
-      <input type="date" id="date" />
-      <button id="go">Узнать</button>
-    </div>
+    <div class="input-row"><input type="date" id="date" /><button id="go">Узнать</button></div>
     <p class="hint">Не любишь даты — просто выбери знак ниже.</p>
-
     <div class="signs" id="signs"></div>
-
     <div class="result" id="result">
-      <div class="guitar-stage" id="stage">
-        <div class="stage-bg"></div>
-        <div class="spotlight" id="spot"></div>
-        <svg class="gtr" id="gtr" viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg"></svg>
-      </div>
-      <div class="brand" id="brand"></div>
-      <h2 class="gname" id="gname"></h2>
-      <div class="finish" id="finish"></div>
+      <div class="guitar-stage" id="stage"><div class="stage-bg"></div><div class="spotlight" id="spot"></div><svg class="gtr" id="gtr" viewBox="0 0 320 205" xmlns="http://www.w3.org/2000/svg"></svg></div>
+      <div class="brand" id="brand"></div><h2 class="gname" id="gname"></h2><div class="finish" id="finish"></div>
+      <div class="price" id="price"></div>
       <div class="specs" id="specs"></div>
       <div class="reading" id="reading"></div>
-      <div class="actions">
-        <button class="ghost" id="again">Другой знак</button>
-        <button class="ghost" id="share">Скопировать</button>
-      </div>
+      <div class="actions"><button class="ghost" id="again">Другой знак</button><button class="ghost" id="share">Скопировать</button></div>
     </div>
   </div>
-
-  <div class="foot">Развлечение, а не астрономия. Любая гитара «твоя», если она звучит в твоих руках. 🎸</div>
+  <div class="foot">Развлечение, а не астрономия. Цены ориентировочные (РФ, конец 2026) и зависят от серии, магазина и комплектации. Любая гитара «твоя», если она звучит в твоих руках. 🎸</div>
 </div>
-
 <div class="confetti" id="confetti"></div>
-
 <script>
-const ZOD = [
- {key:"ari",em:"♈",nm:"Овен", dates:"21.03–19.04", color:"#ff4d4d", guitar:{brand:"Gibson", model:"Les Paul Standard", finish:"«Красный кардинал» — Tobacco Sunburst",
-   body:"Махагони, кленовый топ", neck:"Красное дерево, профиль '50s Rounded", pickups:"2 хамбакера Burstbucker", scale:"628 мм", bridge:"Tone-O-Matic + Stopbar",
-   amp:"Marshall Plexi на полную — рок и хард-рок", why:"Овен — первый знак, чистая энергия и напор. Les Paul не про полутона: тяжёлый корпус, длинный сустейн и звук, который пробивает микс, как Овен пробивает стены. Ты не просишь тишины — ты задаёшь громкость."}},
- {key:"tau",em:"♉",nm:"Телец", dates:"20.04–20.05", color:"#e8a33d", guitar:{brand:"Fender", model:"Telecaster", finish:"«Золотой мёд» — Butterscotch Blonde",
-   body:"Ясень, одна деталь", neck:"Клён, профиль '60s C", pickups:"Бридж + нэк, single-coil", scale:"648 мм", bridge:"3-пружинный ashtray",
-   amp:"Fender Deluxe Reverb — чистый звон с тёплой серединой", why:"Телец ценит основательность и вещи, которые не ломаются. Telecaster — гитара, которую берут не ради позы, а ради правды: честный звон, дерево, которое звучит десятилетиями. Упрямая простота — твоя суперсила."}},
- {key:"gem",em:"♊",nm:"Близнецы", dates:"21.05–20.06", color:"#6ac4ff", guitar:{brand:"Fender", model:"Jazzmaster", finish:"«Двойная спираль» — Surf Green",
-   body:"Ольха", neck:"Клён + палисандр, тонкий C", pickups:"Wide single-coil (винтажный звон + тёплый нэк)", scale:"648 мм", bridge:"Tremolo Jazzmaster",
-   amp:"Vox AC15 — звонкий джейангл и шугейз-туман", why:"Двойственность — твоя природа, и Jazzmaster живёт в двух мирах сразу: яркий панцирный звон на бридже и бархатный, почти акустический нэк. Утром инди-поп, вечером шугейз. Ты успеваешь и то, и другое."}},
- {key:"can",em:"♋",nm:"Рак", dates:"21.06–22.07", color:"#7ad7ff", guitar:{brand:"Gretsch", model:"White Falcon", finish:"«Белая пена» — White with Gold Hardware",
-   body:"Кленовый полый корпус", neck:"Клён, slim", pickups:"2 Filter'Tron", scale:"628 мм", bridge:"Bigsby B-6",
-   amp:"Fender Twin — прозрачный, как вода", why:"Рак — глубина чувства и память. White Falcon звучит тепло и винтажно, как пластинка, которую ты слушал в детстве: полый корпус дышит, Bigsby качает ноту, как волну. Сентиментальность, за которую не стыдно."}},
- {key:"leo",em:"♌",nm:"Лев", dates:"23.07–22.08", color:"#ffb020", guitar:{brand:"Gibson", model:"SG", finish:"«Солнечный удар» — Heritage Cherry",
-   body:"Махагони, тонкие рога", neck:"Махагони, тонкий '60s", pickups:"2 хамбакера 490R/490T", scale:"628 мм", bridge:"Tone-O-Matic + Stopbar",
-   amp:"Orange Rockerverb — сцена и дым", why:"Лев выходит на сцену, и зал уже его. SG — гитара рок-звезды: острые рога, красный лак, звук, который кричит «смотри на меня». Ангус Янг не случайно выбрал именно её. Твой выход."}},
- {key:"vir",em:"♍",nm:"Дева", dates:"23.08–22.09", color:"#7ec87e", guitar:{brand:"Fender", model:"Stratocaster", finish:"«Выверенный тон» — Olympic White",
-   body:"Ольха", neck:"Клён + палисандр, Modern C", pickups:"3 single-coil (позиция 2 и 4 — «стекло»)", scale:"648 мм", bridge:"2-точка тремоло",
-   amp:"Fender '65 Deluxe — точный, как чертёж", why:"Дева ищет совершенство в деталях. Stratocaster — инженерный эталон: пять позиций, выверенный радиус грифа, звук, который можно разобрать по винтикам — и в каждой детали правда. Универсальность без компромисса, как и ты."}},
- {key:"lib",em:"♎",nm:"Весы", dates:"23.09–22.10", color:"#c47eff", guitar:{brand:"Ibanez", model:"RG550", finish:"«Розовый кварц» — Cosmo Black / Neon",
-   body:"Липа, тонкий", neck:"Клён 5-слойный, Wizard", pickups:"HSH — хамбакер + сингл + хамбакер", scale:"648 мм", bridge:"Edge тремоло",
-   amp:"Boss Katana — баланс чистого и драйва", why:"Весы — про равновесие и красоту. RG держит баланс противоположностей: скорость суперстрата и певучий чистый звук, острота и плавность. Эстетика линий грифа — тебе важно, чтобы вещь была красивой. Она такая."}},
- {key:"sco",em:"♏",nm:"Скорпион", dates:"23.10–21.11", color:"#9d4edd", guitar:{brand:"ESP", model:"Eclipse", finish:"«Тёмная материя» — See Thru Black",
-   body:"Махагони с кленовым топом", neck:"Махагони, Thin U", pickups:"2 активных хамбакера EMG 81/85", scale:"628 мм", bridge:"TOM + Stopbar",
-   amp:"Mesa Boogie Dual Rectifier — низ, который давит", why:"Скорпион не говорит лишнего — он действует. Eclipse звучит низко, плотно и опасно: активные датчики, сжатый сустейн, агрессия, которая копится в тишине и выходит одним ударом. Тёмная интенсивность — твой жанр."}},
- {key:"sag",em:"♐",nm:"Стрелец", dates:"22.11–21.12", color:"#ff8c42", guitar:{brand:"PRS", model:"Custom 24", finish:"«Закатный путь» — Amber Sunburst",
-   body:"Кленовый топ на махагони", neck:"Клён + палисандр, Pattern Thin", pickups:"2 хамбакера 85/15 (coil-split)", scale:"635 мм", bridge:"Tremolo PRS",
-   amp:"Friedman BE — от чистого до соло одним поворотом", why:"Стрелец — путешественник, которому нужно всё и сразу. PRS Custom 24 — гитара-универсал: coil-split даёт звон стратокастера, хамбакеры — плотность лес-пола. Куда бы ни завёл маршрут, она звучит. Как и ты — везде своя."}},
- {key:"cap",em:"♑",nm:"Козерог", dates:"22.12–19.01", color:"#b8b8d0", guitar:{brand:"Rickenbacker", model:"330", finish:"«Серый гранит» — Fireglo",
-   body:"Кленовый полый корпус", neck:"Клён + палисандр", pickups:"2 Hi-Gain single-coil (рик-джангл)", scale:"629 мм", bridge:"Ric-o-knuckle",
-   amp:"Vox AC30 — звон, который строит карьеру", why:"Козерог строит надолго и поднимается ступень за ступенью. Rickenbacker 330 — классика, которую не нужно объяснять: джейангл, который слышали все, но повторить не могут. Дисциплина формы, амбиция звука. Ты понимаешь."}},
- {key:"aqu",em:"♒",nm:"Водолей", dates:"20.01–18.02", color:"#4dd2ff", guitar:{brand:"Strandberg", model:"Boden 8", finish:"«Ледяная орбита» — Frost",
-   body:"Карбон/тополь, без головы", neck:"Клён, EndurNeck (срезанные грани)", pickups:"8 струн, HSH, роботизированная стабильность", scale:"648 мм (мультисcale)", bridge:"фиксированный Strandberg",
-   amp:"Neural DSP Quad Cortex — будущее уже здесь", why:"Водолей живёт на двадцать лет впереди. Strandberg — гитара из завтра: без головы, гранёный гриф, мультискейл, восемь струн вниз до F#. Пока остальные спорят о винтаже, ты уже играешь то, что они назовут классикой в 2040-м."}},
- {key:"pis",em:"♓",nm:"Рыбы", dates:"19.02–20.03", color:"#a78bfa", guitar:{brand:"Danelectro", model:"59XT", finish:"«Лавандовый туман» — Purple Burst",
-   body:"Полый тополь, «печенье» в середине", neck:"Клён + палисандр", pickups:"Lipstick tube — звон, растворённый в ревере", scale:"648 мм", bridge:"Danelectro тремоло",
-   amp:"Пластина-ревер на максимум, дилей 1/4 dotted", why:"Рыбы не играют ноты — они плывут сквозь них. Danelectro с липстик-датчиками звучит так, будто нота не заканчивается, а растворяется: шугейз, дрим-поп, мелодии из сна. Туман — твоя стихия, и эта гитара в нём дома."}}
+const ZOD=[
+{key:"ari",em:"♈",nm:"Овен",dates:"21.03–19.04",color:"#ff4d4d",rub:"380 000–620 000 ₽",guitar:{kind:"lp",brand:"Gibson",model:"Les Paul Standard",finish:"«Красный кардинал» — Tobacco Sunburst",body:"Махагони, кленовый топ",neck:"Красное дерево, '50s Rounded",pickups:"2 хамбакера Burstbucker",scale:"628 мм",bridge:"Tone-O-Matic + Stopbar",amp:"Marshall Plexi на полную — рок и хард-рок",why:"Овен — первый знак, чистая энергия и напор. Les Paul не про полутона: тяжёлый корпус, длинный сустейн и звук, который пробивает микс, как Овен пробивает стены."}},
+{key:"tau",em:"♉",nm:"Телец",dates:"20.04–20.05",color:"#e8a33d",rub:"120 000–260 000 ₽",guitar:{kind:"tele",brand:"Fender",model:"Telecaster",finish:"«Золотой мёд» — Butterscotch Blonde",body:"Ясень, одна деталь",neck:"Клён, '60s C",pickups:"Бридж + нэк, single-coil",scale:"648 мм",bridge:"3-пружинный ashtray",amp:"Fender Deluxe Reverb — чистый звон с тёплой серединой",why:"Телец ценит основательность и вещи, которые не ломаются. Telecaster — гитара правды: честный звон, дерево, которое звучит десятилетиями."}},
+{key:"gem",em:"♊",nm:"Близнецы",dates:"21.05–20.06",color:"#6ac4ff",rub:"160 000–270 000 ₽",guitar:{kind:"jazz",brand:"Fender",model:"Jazzmaster",finish:"«Двойная спираль» — Surf Green",body:"Ольха, офсет",neck:"Клён + палисандр, тонкий C",pickups:"Wide single-coil (звон + тёплый нэк)",scale:"648 мм",bridge:"Tremolo Jazzmaster",amp:"Vox AC15 — джейангл и шугейз-туман",why:"Двойственность — твоя природа, и Jazzmaster живёт в двух мирах: яркий панцирный звон на бридже и бархатный нэк. Утром инди-поп, вечером шугейз."}},
+{key:"can",em:"♋",nm:"Рак",dates:"21.06–22.07",color:"#7ad7ff",rub:"320 000–500 000 ₽",guitar:{kind:"falcon",brand:"Gretsch",model:"White Falcon",finish:"«Белая пена» — White, золотой фурнитура",body:"Кленовый полый корпус",neck:"Клён, slim",pickups:"2 Filter'Tron",scale:"628 мм",bridge:"Bigsby B-6",amp:"Fender Twin — прозрачный, как вода",why:"Рак — глубина чувства и память. White Falcon звучит тепло и винтажно: полый корпус дышит, Bigsby качает ноту, как волну."}},
+{key:"leo",em:"♌",nm:"Лев",dates:"23.07–22.08",color:"#ffb020",rub:"240 000–390 000 ₽",guitar:{kind:"sg",brand:"Gibson",model:"SG",finish:"«Солнечный удар» — Heritage Cherry",body:"Махагони, тонкие рога",neck:"Махагони, тонкий '60s",pickups:"2 хамбакера 490R/490T",scale:"628 мм",bridge:"Tone-O-Matic + Stopbar",amp:"Orange Rockerverb — сцена и дым",why:"Лев выходит на сцену, и зал уже его. SG — гитара рок-звезды: острые рога, красный лак, крик «смотри на меня». Ангус Янг не случайно выбрал именно её."}},
+{key:"vir",em:"♍",nm:"Дева",dates:"23.08–22.09",color:"#7ec87e",rub:"150 000–300 000 ₽",guitar:{kind:"strat",brand:"Fender",model:"Stratocaster",finish:"«Выверенный тон» — Olympic White",body:"Ольха",neck:"Клён + палисандр, Modern C",pickups:"3 single-coil (поз. 2/4 — «стекло»)",scale:"648 мм",bridge:"2-точка тремоло",amp:"Fender '65 Deluxe — точный, как чертёж",why:"Дева ищет совершенство в деталях. Stratocaster — инженерный эталон: выверенный радиус, «стекло» в позициях 2 и 4. Универсальность без компромисса — как и ты."}},
+{key:"lib",em:"♎",nm:"Весы",dates:"23.09–22.10",color:"#c47eff",rub:"110 000–170 000 ₽",guitar:{kind:"rg",brand:"Ibanez",model:"RG550",finish:"«Розовый кварц» — Cosmo Black",body:"Липа, тонкий суперстрат",neck:"5-слойный клён, Wizard",pickups:"HSH — хамбакер + сингл + хамбакер",scale:"648 мм",bridge:"Edge тремоло",amp:"Boss Katana — баланс чистого и драйва",why:"Весы — про равновесие и красоту. RG держит баланс противоположностей: скорость суперстрата и певучий чистый звук, острота и плавность."}},
+{key:"sco",em:"♏",nm:"Скорпион",dates:"23.10–21.11",color:"#9d4edd",rub:"270 000–430 000 ₽",guitar:{kind:"eclipse",brand:"ESP",model:"Eclipse",finish:"«Тёмная материя» — See Thru Black",body:"Махагони с кленовым топом",neck:"Махагони, Thin U",pickups:"2 активных EMG 81/85",scale:"628 мм",bridge:"TOM + Stopbar",amp:"Mesa Boogie Dual Rectifier — низ, который давит",why:"Скорпион не говорит лишнего — он действует. Eclipse звучит низко, плотно и опасно: активные датчики, агрессия, что копится в тишине и выходит одним ударом."}},
+{key:"sag",em:"♐",nm:"Стрелец",dates:"22.11–21.12",color:"#ff8c42",rub:"360 000–520 000 ₽",guitar:{kind:"prs",brand:"PRS",model:"Custom 24",finish:"«Закатный путь» — Amber Sunburst",body:"Кленовый топ на махагони",neck:"Клён + палисандр, Pattern Thin",pickups:"2 хамбакера 85/15 (coil-split)",scale:"635 мм",bridge:"Tremolo PRS",amp:"Friedman BE — от чистого до соло одним поворотом",why:"Стрелец — путешественник, которому нужно всё и сразу. PRS Custom 24 — универсал: coil-split даёт звон стратокастера, хамбакеры — плотность лес-пола."}},
+{key:"cap",em:"♑",nm:"Козерог",dates:"22.12–19.01",color:"#b8b8d0",rub:"300 000–440 000 ₽",guitar:{kind:"rick",brand:"Rickenbacker",model:"330",finish:"«Серый гранит» — Fireglo",body:"Кленовый полый корпус",neck:"Клён + палисандр",pickups:"2 Hi-Gain single-coil (рик-джангл)",scale:"629 мм",bridge:"Ric-o-knuckle",amp:"Vox AC30 — звон, который строит карьеру",why:"Козерог строит надолго. Rickenbacker 330 — классика: джейангл слышали все, повторить не могут. Дисциплина формы, амбиция звука."}},
+{key:"aqu",em:"♒",nm:"Водолей",dates:"20.01–18.02",color:"#4dd2ff",rub:"260 000–400 000 ₽",guitar:{kind:"strandberg",brand:"Strandberg",model:"Boden 8",finish:"«Ледяная орбита» — Frost",body:"Карбон/тополь, без головы",neck:"Клён, EndurNeck (гранёный)",pickups:"8 струн, HSH, мультискейл",scale:"648 мм, мультискейл",bridge:"фиксированный Strandberg",amp:"Neural DSP Quad Cortex — будущее уже здесь",why:"Водолей живёт на двадцать лет впереди. Strandberg — гитара из завтра: без головы, гранёный гриф, мультискейл, восемь струн до F#."}},
+{key:"pis",em:"♓",nm:"Рыбы",dates:"19.02–20.03",color:"#a78bfa",rub:"55 000–85 000 ₽",guitar:{kind:"dane",brand:"Danelectro",model:"59XT",finish:"«Лавандовый туман» — Purple Burst",body:"Полый тополь, «печенье» посередине",neck:"Клён + палисандр",pickups:"Lipstick tube — звон в ревере",scale:"648 мм",bridge:"Danelectro тремоло",amp:"Пластина-ревер на максимум, дилей 1/4 dotted",why:"Рыбы не играют ноты — они плывут сквозь них. Danelectro звучит так, будто нота не заканчивается, а растворяется: шугейз, дрим-поп из сна."}}
 ];
 
-const SIGNS_EL = document.getElementById('signs');
-ZOD.forEach(z=>{
-  const b=document.createElement('button');
-  b.className='sign';
-  b.innerHTML=`<span class="em">${z.em}</span><span class="nm">${z.nm}</span>`;
-  b.onclick=()=>pick(z,b);
-  SIGNS_EL.appendChild(b);
-});
-
-const dateEl=document.getElementById('date');
-const goBtn=document.getElementById('go');
-const resEl=document.getElementById('result');
+const SIGNS_EL=document.getElementById("signs");
+ZOD.forEach(z=>{const b=document.createElement("button");b.className="sign";b.innerHTML='<span class="em">'+z.em+'</span><span class="nm">'+z.nm+"</span>";b.onclick=()=>pick(z,b);SIGNS_EL.appendChild(b);});
+const dateEl=document.getElementById("date"),goBtn=document.getElementById("go"),resEl=document.getElementById("result");
 let current=null;
+function zodiacFromDate(d){const m=d.getMonth()+1,dd=d.getDate(),t=m*100+dd;
+ if(t>=321&&t<=419)return"ari";if(t>=420&&t<=520)return"tau";if(t>=521&&t<=620)return"gem";if(t>=621&&t<=722)return"can";if(t>=723&&t<=822)return"leo";if(t>=823&&t<=922)return"vir";if(t>=923&&t<=1022)return"lib";if(t>=1023&&t<=1121)return"sco";if(t>=1122&&t<=1221)return"sag";if(t>=1222||t<=119)return"cap";if(t>=120&&t<=218)return"aqu";if(t>=219&&t<=320)return"pis";return"pis";}
+const byKey=Object.fromEntries(ZOD.map(z=>[z.key,z]));let byKeyTmp=byKey;
+function pick(z,el){current=z;document.querySelectorAll(".sign").forEach(s=>s.classList.remove("on"));if(el)el.classList.add("on");render(z);resEl.classList.add("show");burst();resEl.scrollIntoView({behavior:"smooth",block:"start"});}
 
-function zodiacFromDate(d){
-  const m=d.getMonth()+1, dd=d.getDate();
-  const t=m*100+dd;
-  if(t>=321&&t<=419)return 'ari';
-  if(t>=420&&t<=520)return 'tau';
-  if(t>=521&&t<=620)return 'gem';
-  if(t>=621&&t<=722)return 'can';
-  if(t>=723&&t<=822)return 'leo';
-  if(t>=823&&t<=922)return 'vir';
-  if(t>=923&&t<=1022)return 'lib';
-  if(t>=1023&&t<=1121)return 'sco';
-  if(t>=1122&&t<=1221)return 'sag';
-  if(t>=1222||t<=119)return 'cap';
-  if(t>=120&&t<=218)return 'aqu';
-  if(t>=219&&t<=320)return 'pis';
-  return 'pis';
-}
-const byKey=Object.fromEntries(ZOD.map(z=>[z.key,z]));
+function sh(c,a){const n=parseInt(c.replace("#",""),16);let r=Math.min(255,(n>>16)+a*2.5),g=Math.min(255,((n>>8)&255)+a*2.5),b=Math.min(255,(n&255)+a*2.5);return"#"+((r<<16)|(g<<8)|b).toString(16).padStart(6,"0");}
+function mkCircle(cx,cy,r,fill){return'<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="'+fill+'"/>';}
 
-function pick(z,el){
-  current=z;
-  document.querySelectorAll('.sign').forEach(s=>s.classList.remove('on'));
-  if(el)el.classList.add('on');
-  render(z);
-  resEl.classList.add('show');
-  burst();
-  resEl.scrollIntoView({behavior:'smooth',block:'start'});
-}
+function path(kind){const P={
+ lp:'M 150 62 C 118 56, 66 72, 56 112 L 38 152 C 58 186, 120 197, 160 199 L 172 199 C 212 197, 278 186, 298 152 L 282 112 C 272 68, 218 56, 192 62 Z',
+ tele:'M 150 58 C 122 54, 78 66, 64 104 L 48 148 C 64 182, 122 196, 160 198 L 172 198 C 210 196, 274 184, 294 150 L 278 106 C 268 64, 216 54, 192 58 Z',
+ jazz:'M 150 60 C 115 56, 60 76, 46 118 L 30 150 C 52 186, 118 197, 158 199 L 172 199 C 212 197, 284 188, 304 152 L 288 118 C 276 72, 216 56, 190 60 Z',
+ falcon:'M 152 62 C 120 58, 72 74, 56 112 L 36 150 C 56 186, 122 197, 162 199 L 184 199 C 224 197, 286 186, 304 152 L 284 114 C 272 70, 216 58, 194 62 Z',
+ sg:'M 150 52 C 124 48, 78 58, 58 96 L 36 136 C 54 172, 122 190, 162 194 L 170 194 C 210 190, 278 172, 300 138 L 280 96 C 264 60, 212 48, 194 52 Z',
+ strat:'M 150 60 C 122 55, 74 66, 60 104 L 42 140 C 58 178, 122 195, 160 197 L 172 197 C 210 195, 276 180, 296 146 L 280 108 C 268 66, 214 55, 192 60 Z',
+ rg:'M 152 56 C 130 52, 84 56, 66 92 L 42 134 C 56 170, 120 190, 160 194 L 168 194 C 208 190, 274 174, 298 140 L 282 96 C 272 62, 216 52, 194 56 Z',
+ eclipse:'M 151 62 C 119 56, 66 72, 56 112 L 38 152 C 58 186, 120 197, 160 199 L 172 199 C 212 197, 278 186, 298 152 L 282 112 C 272 68, 218 56, 192 62 Z',
+ prs:'M 150 60 C 122 56, 74 70, 56 108 L 36 148 C 54 184, 120 197, 160 199 L 172 199 C 212 197, 280 186, 298 152 L 280 110 C 268 66, 216 56, 192 60 Z',
+ rick:'M 150 58 C 116 54, 62 74, 44 116 L 26 152 C 48 186, 118 196, 158 198 L 184 198 C 224 196, 290 186, 310 152 L 292 116 C 278 70, 218 54, 192 58 Z',
+ strandberg:'M 152 56 C 128 52, 84 56, 64 92 L 42 132 C 56 168, 122 188, 162 192 L 172 192 C 212 188, 278 172, 298 140 L 280 96 C 270 62, 216 52, 194 56 Z',
+ dane:'M 152 64 C 126 60, 86 66, 66 100 L 44 136 C 60 174, 124 192, 162 195 L 172 195 C 210 192, 274 176, 292 144 L 278 104 C 266 66, 216 60, 194 64 Z'
+};return P[kind]||P.lp;}
 
-function guitarSVG(color){
-  return `<svg class="gtr" viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <linearGradient id="bodyg" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="${lighten(color,35)}"/>
-        <stop offset="1" stop-color="${darken(color,40)}"/>
-      </linearGradient>
-      <linearGradient id="neckg" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#d8c48a"/><stop offset="1" stop-color="#a8864a"/>
-      </linearGradient>
-    </defs>
-    <!-- body -->
-    <path d="M 150 60 C 120 55, 70 70, 58 110 L 40 150 C 60 185, 120 196, 160 198 L 172 198 C 212 196, 278 185, 300 150 L 284 110 C 274 66, 220 55, 192 60 Z" fill="url(#bodyg)" stroke="${color}" stroke-width="2.5" rx="6"/>
-    <!-- horns -->
-    <path d="M 150 60 Q 115 40 96 72" fill="none" stroke="${color}" stroke-width="14" stroke-linecap="round"/>
-    <path d="M 192 60 Q 228 38 248 68" fill="none" stroke="${color}" stroke-width="13" stroke-linecap="round"/>
-    <!-- pickguard -->
-    <path d="M 158 120 l 46 14 l 10 28 l -66 -20 Z" fill="rgba(255,255,255,.16)" stroke="rgba(255,255,255,.25)"/>
-    <!-- pickups -->
-    <rect x="152" y="132" width="26" height="13" rx="2" fill="#1a1426" stroke="${color}"/>
-    <rect x="200" y="132" width="26" height="13" rx="2" fill="#1a1426" stroke="${color}"/>
-    <!-- knobs -->
-    <circle cx="168" cy="172" r="5" fill="#ffd166"/>
-    <circle cx="190" cy="172" r="5" fill="#ffd166"/>
-    <circle cx="212" cy="172" r="5" fill="#ffd166"/>
-    <!-- bridge -->
-    <rect x="174" y="158" width="36" height="7" rx="2" fill="#2a2138" stroke="${color}"/>
-    <!-- neck -->
-    <rect x="96" y="34" width="128" height="26" rx="5" fill="url(#neckg)" stroke="#8a6a3a"/>
-    <!-- frets -->
-    ${[100,108,116,124,132,140,148,156,164,172,180,188,196,204].map(x=>`<line x1="${x}" y1="36" x2="${x}" y2="58" stroke="#3a2f1a" stroke-width="1.5"/>`).join('')}
-    <!-- headstock -->
-    <path d="M 212 34 q 34 -12 30 8 q -2 22 -26 16 Z" fill="url(#neckg)" stroke="#8a6a3a"/>
-    <line x1="224" y1="30" x2="224" y2="56" stroke="#3a2f1a" stroke-width="1.5"/>
-    <line x1="232" y1="26" x2="232" y2="56" stroke="#3a2f1a" stroke-width="1.5"/>
-    <!-- strings -->
-    ${[104,107,110,113,116,119].map(y=>`<line x1="96" y1="${y}" x2="236" y2="${y}" stroke="${lighten(color,70)}" stroke-width="1.6" opacity=".85"/>`).join('')}
-  </svg>`;
-}
-function hex(c){return c.replace('#','');}
-function lighten(c,amt){const n=parseInt(hex(c),16);const r=Math.min(255,(n>>16)+amt*2.2),g=Math.min(255,((n>>8)&255)+amt*2.2),b=Math.min(255,(n&255)+amt*2.2);return '#'+((r<<16)|(g<<8)|b).toString(16).padStart(6,'0');}
-function darken(c,amt){const n=parseInt(hex(c),16);const r=Math.max(0,(n>>16)-amt*1.6),g=Math.max(0,((n>>8)&255)-amt*1.6),b=Math.max(0,(n&255)-amt*1.6);return '#'+((r<<16)|(g<<8)|b).toString(16).padStart(6,'0');}
-
-function render(z){
-  const g=z.guitar, c=z.color;
-  document.getElementById('gtr').outerHTML=guitarSVG(c);
-  document.getElementById('brand').textContent=g.brand.toUpperCase();
-  document.getElementById('gname').textContent=g.model;
-  document.getElementById('finish').textContent='Отделка: '+g.finish;
-  document.getElementById('spot').style.background=`radial-gradient(circle, ${c} 0%, transparent 60%)`;
-  const specEl=document.getElementById('specs');
-  specEl.innerHTML='';
-  [['Корпус',g.body],['Гриф',g.neck],['Звукосниматели',g.pickups],['Мензура',g.scale],['Бридж',g.bridge],['Усиление',g.amp]].forEach(([k,v])=>{
-    const d=document.createElement('div');d.className='spec';
-    d.innerHTML=`<div class="k">${k}</div><div class="v">${v}</div>`;
-    specEl.appendChild(d);
-  });
-  document.getElementById('reading').innerHTML=`<span class="who">${z.em} ${z.nm}</span> · ${z.dates}<br><br>${g.why}`;
+function overlay(kind,c){
+  let o="";
+  if(kind==="lp"){o+='<path d="M 150 62 Q 116 42 94 74" fill="none" stroke="'+c+'" stroke-width="13" stroke-linecap="round"/><path d="M 192 62 Q 226 40 248 72" fill="none" stroke="'+c+'" stroke-width="12" stroke-linecap="round"/><path d="M 156 122 l 44 14 l 8 26 l -62 -20 Z" fill="rgba(255,255,255,.18)" stroke="rgba(255,255,255,.25)"/>';
+    o+='<rect x="150" y="136" width="26" height="13" rx="2" fill="#1a1426" stroke="'+c+'"/><rect x="198" y="136" width="26" height="13" rx="2" fill="#1a1426" stroke="'+c+'"/>';
+    o+=mkCircle(166,174,5,"#ffd166")+mkCircle(190,174,5,"#ffd166")+mkCircle(212,174,5,"#ffd166")+'<rect x="172" y="160" width="36" height="7" rx="2" fill="#2a2138" stroke="'+c+'"/>';}
+  if(kind==="tele"){o+='<path d="M 120 150 l 80 30 l 10 -10 l -78 -22 Z" fill="#332616"/>';
+    o+='<rect x="152" y="134" width="24" height="12" rx="2" fill="#1a1426" stroke="'+c+'"/><rect x="196" y="134" width="24" height="12" rx="2" fill="#1a1426" stroke="'+c+'"/>'+mkCircle(178,170,4.5,"#ffd166")+mkCircle(206,170,4.5,"#ffd166")+'<rect x="176" y="160" width="34" height="7" rx="1" fill="#2a2138" stroke="'+c+'"/>';}
+  if(kind==="jazz"){o+='<path d="M 158 122 q 40 14 34 38 q -8 -22 -30 -18 Z" fill="rgba(255,255,255,.18)" stroke="rgba(255,255,255,.25)"/>';
+    o+='<rect x="150" y="138" width="26" height="12" rx="3" fill="#1a1426" stroke="'+c+'"/><rect x="198" y="138" width="26" height="12" rx="3" fill="#1a1426" stroke="'+c+'"/>'+mkCircle(168,172,5,"#ffd166")+mkCircle(190,172,5,"#ffd166")+mkCircle(212,172,5,"#ffd166")+'<path d="M 170 160 q 26 -6 26 6" fill="none" stroke="'+c+'" stroke-width="5" stroke-linecap="round"/>';}
+  if(kind==="falcon"){o+='<path d="M 152 62 Q 120 46 100 74" fill="none" stroke="'+c+'" stroke-width="13" stroke-linecap="round"/>';
+    o+='<rect x="152" y="134" width="24" height="13" rx="2" fill="#1a1426" stroke="'+c+'"/><rect x="200" y="134" width="24" height="13" rx="2" fill="#1a1426" stroke="'+c+'"/><path d="M 168 162 q 28 -6 26 8 q -2 -10 -24 -4 Z" fill="none" stroke="'+c+'" stroke-width="4.5" stroke-linecap="round"/>'+mkCircle(190,176,4.5,"#ffd166")+mkCircle(212,176,4.5,"#ffd166");}
+  if(kind==="sg"){o+='<path d="M 150 52 Q 120 34 100 62" fill="none" stroke="'+c+'" stroke-width="13" stroke-linecap="round"/><path d="M 194 52 Q 228 34 248 62" fill="none" stroke="'+c+'" stroke-width="12" stroke-linecap="round"/>';
+    o+='<rect x="150" y="128" width="26" height="13" rx="2" fill="#1a1426" stroke="'+c+'"/><rect x="198" y="128" width="26" height="13" rx="2" fill="#1a1426" stroke="'+c+'"/>'+mkCircle(168,168,5,"#ffd166")+mkCircle(190,168,5,"#ffd166")+mkCircle(212,168,5,"#ffd166")+'<rect x="174" y="156" width="36" height="7" rx="2" fill="#2a2138" stroke="'+c+'"/>';}
+  if(kind==="strat"){o+='<path d="M 150 60 Q 116 40 98 70" fill="none" stroke="'+c+'" stroke-width="11" stroke-linecap="round"/><path d="M 192 60 Q 224 38 246 68" fill="none" stroke="'+c+'" stroke-width="11" stroke-linecap="round"/>';
+    o+=mkCircle(160,158,5,"#ffd166")+mkCircle(184,158,5,"#ffd166")+mkCircle(208,158,5,"#ffd166");
+    o+='<path d="M 160 130 l 8 24 l 16 -14 l 16 18 l 10 -28" fill="#1a1426" stroke="'+c+'"/><path d="M 158 120 q 46 16 40 38" fill="rgba(255,255,255,.14)" stroke="rgba(255,255,255,.22)"/>';}
+  if(kind==="rg"){o+='<rect x="152" y="126" width="24" height="14" rx="1" fill="#1a1426" stroke="'+c+'"/><rect x="200" y="126" width="24" height="14" rx="1" fill="#1a1426" stroke="'+c+'"/>';
+    o+='<rect x="174" y="130" width="30" height="6" rx="2" fill="#a72438"/>'+mkCircle(170,164,4.5,"#2a2138")+mkCircle(192,164,4.5,"#2a2138")+mkCircle(214,164,4.5,"#2a2138")+'<rect x="176" y="154" width="34" height="6" rx="1" fill="#2a2138" stroke="'+c+'"/>';}
+  if(kind==="eclipse"){o+='<path d="M 151 62 Q 117 42 95 74" fill="none" stroke="'+c+'" stroke-width="13" stroke-linecap="round"/>';
+    o+='<rect x="154" y="134" width="22" height="16" rx="1" fill="#110c1a" stroke="'+c+'"/><rect x="204" y="134" width="22" height="16" rx="1" fill="#110c1a" stroke="'+c+'"/><rect x="154" y="136" width="22" height="5" fill="#0d0d0d"/><rect x="204" y="136" width="22" height="5" fill="#0d0d0d"/>'+mkCircle(166,172,4.5,"#ffd166")+mkCircle(194,172,4.5,"#ffd166")+mkCircle(216,172,4.5,"#ffd166");}
+  if(kind==="prs"){o+='<path d="M 150 60 Q 118 42 98 72" fill="none" stroke="'+c+'" stroke-width="12" stroke-linecap="round"/>';
+    o+='<rect x="152" y="132" width="26" height="13" rx="2" fill="#1a1426" stroke="'+c+'"/><rect x="200" y="132" width="26" height="13" rx="2" fill="#1a1426" stroke="'+c+'"/>'+mkCircle(168,170,5,"#ffd166")+mkCircle(192,170,5,"#ffd166")+mkCircle(214,170,5,"#ffd166")+mkCircle(180,120,4,c)+'<path d="M 158 120 q 46 16 42 36" fill="rgba(255,255,255,.16)" stroke="rgba(255,255,255,.25)"/>';}
+  if(kind==="rick"){o+='<path d="M 158 124 q 42 12 34 34 q -2 -18 -28 -16 Z" fill="rgba(255,255,255,.16)" stroke="rgba(255,255,255,.23)"/>';
+    o+='<rect x="154" y="136" width="18" height="12" rx="2" fill="#1a1426" stroke="'+c+'"/><rect x="196" y="136" width="18" height="12" rx="2" fill="#1a1426" stroke="'+c+'"/>'+mkCircle(174,170,4.5,"#c9cdd6")+mkCircle(218,170,4.5,"#c9cdd6")+mkCircle(240,170,4.5,"#c9cdd6");}
+  if(kind==="strandberg"){o+='<rect x="152" y="122" width="26" height="16" rx="1" fill="#1a1426" stroke="'+c+'"/><rect x="202" y="122" width="26" height="16" rx="1" fill="#1a1426" stroke="'+c+'"/>'+mkCircle(166,162,4.5,"#9aa0b0")+mkCircle(190,162,4.5,"#9aa0b0")+mkCircle(216,162,4.5,"#9aa0b0")+'<rect x="166" y="150" width="48" height="7" rx="1" fill="#2a2138" stroke="'+c+'"/>';}
+  if(kind==="dane"){o+='<path d="M 158 150 q 38 -8 30 24 q -4 -14 -28 -8 Z" fill="rgba(255,255,255,.22)" stroke="rgba(255,255,255,.3)"/>';
+    o+='<rect x="156" y="126" width="46" height="13" rx="2" fill="#1a1426" stroke="'+c+'"/><rect x="156" y="130" width="46" height="5" fill="#cfd6e8"/>'+mkCircle(180,170,4.5,"#ffd166")+mkCircle(210,170,4.5,"#ffd166");}
+  return o;
 }
 
-dateEl.addEventListener('change',e=>{
-  const v=e.target.value; if(!v)return;
-  const [y,m,d]=v.split('-').map(Number);
-  const key=zodiacFromDate(new Date(y,m-1,d));
-  const el=[...document.querySelectorAll('.sign')].find(s=>s.textContent.includes(ZOD.find(z=>z.key===key).em));
-  pick(byKey[key],el);
-});
-goBtn.onclick=()=>{ if(dateEl.value){ dateEl.dispatchEvent(new Event('change')); } else { randomPick(); } };
-function randomPick(){ const z=ZOD[Math.floor(Math.random()*ZOD.length)]; const el=[...document.querySelectorAll('.sign')].find(s=>s.textContent.includes(z.em)); pick(z,el); }
-document.getElementById('again').onclick=()=>{ resEl.classList.remove('show'); current=null; document.querySelectorAll('.sign').forEach(s=>s.classList.remove('on')); };
-document.getElementById('share').onclick=()=>{
-  const t=current?`Мой гитароскоп: ${current.guitar.brand} ${current.guitar.model} — ${current.guitar.finish} (${current.em} ${current.nm}) 🎸`: '';
-  navigator.clipboard.writeText(t).then(()=>{share.textContent='Скопировано ✓';setTimeout(()=>share.textContent='Скопировать',1400);});
-};
-
-function burst(){
-  const c=document.getElementById('confetti');c.innerHTML='';
-  for(let i=0;i<54;i++){const el=document.createElement('i');const x=Math.random()*100;const s=6+Math.random()*9;
-    el.style.left=x+'vw';el.style.width=el.style.height=s+'px';el.style.background=`hsl(${Math.random()*360},90%,60%)`;
-    el.style.animationDuration=(2.4+Math.random()*2.2)+'s';el.style.animationDelay=(Math.random()*0.6)+'s';c.appendChild(el);}
-  setTimeout(()=>c.innerHTML='',4600);
+function guitarSVG(kind,c){
+  const base=
+   '<defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+sh(c,40)+'"/><stop offset="1" stop-color="'+sh(c,-50)+'"/></linearGradient><linearGradient id="ng" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8c48a"/><stop offset="1" stop-color="#a8864a"/></linearGradient></defs>'+
+   '<rect x="16" y="14" width="288" height="176" rx="8" fill="#100b19"/>'+
+   '<rect x="96" y="36" width="128" height="24" rx="5" fill="url(#ng)"/>'+
+   '<path d="'+path(kind)+'" fill="url(#bg)" stroke="'+c+'" stroke-width="2.6" stroke-linejoin="round"/>'+
+   [100,108,116,124,132,140,148,156,164,172,180,188,196,204].map(x=>'<line x1="'+x+'" y1="39" x2="'+x+'" y2="58" stroke="#3a2f1a" stroke-width="1.4"/>').join("")+
+   '<path d="M 212 36 q 34 -12 30 8 q -2 22 -26 16 Z" fill="url(#ng)" stroke="#8a6a3a"/><line x1="222" y1="30" x2="222" y2="56" stroke="#3a2f1a" stroke-width="1.4"/><line x1="232" y1="26" x2="232" y2="56" stroke="#3a2f1a" stroke-width="1.4"/>'+
+   [104,107,110,113,116,119].map(y=>'<line x1="96" y1="'+y+'" x2="236" y2="'+y+'" stroke="'+sh(c,70)+'" stroke-width="1.7" opacity=".9"/>').join("")+
+   overlay(kind,c);
+  return '<svg class="gtr" viewBox="0 0 320 205" xmlns="http://www.w3.org/2000/svg">'+base+'</svg>';
 }
-for(let i=0;i<70;i++){const s=document.createElement('span');s.style.left=Math.random()*100+'vw';s.style.top=Math.random()*100+'vh';
-  s.style.width=s.style.height=(1+Math.random()*2.4)+'px';s.style.animationDelay=Math.random()*3+'s';document.getElementById('stars').appendChild(s);}
+
+function render(z){const g=z.guitar,c=z.color;
+ document.getElementById("brand").textContent=g.brand.toUpperCase();
+ document.getElementById("gname").textContent=g.model;
+ document.getElementById("finish").textContent="Отделка: "+g.finish;
+ document.getElementById("price").innerHTML="\u2248 "+z.rub+'<small>электрогитары той же модели, РФ \u00b7 конец 2026 \u00b7 ориентир</small>';
+ document.getElementById("spot").style.background="radial-gradient(circle, "+c+" 0%, transparent 60%)";
+ document.getElementById("gtr").innerHTML=guitarSVG(g.kind,c).replace('<svg class="gtr" viewBox="0 0 320 205" xmlns="http://www.w3.org/2000/svg">',"");
+ const specEl=document.getElementById("specs");specEl.innerHTML="";
+ [["Корпус",g.body],["Гриф",g.neck],["Звукосниматели",g.pickups],["Мензура",g.scale],["Бридж",g.bridge],["Усиление",g.amp],["Цена (\u2248)",z.rub]].forEach(pair=>{const d=document.createElement("div");d.className="spec"+(pair[0]==="Цена (\u2248)"?" price-s":"");d.innerHTML="<div class=\"k\">"+pair[0]+"</div><div class=\"v\">"+pair[1]+"</div>";specEl.appendChild(d);});
+ document.getElementById("reading").innerHTML="<span class=\"who\">"+z.em+" "+z.nm+"</span> \u00b7 "+z.dates+"<br><br>"+g.why;}
+
+dateEl.addEventListener("change",e=>{const v=e.target.value;if(!v)return;const [y,m,d]=v.split("-").map(Number);const key=zodiacFromDate(new Date(y,m-1,d));const z=byKeyTmp[key];const el=[...document.querySelectorAll(".sign")].find(s=>s.textContent.includes(z.em));pick(z,el);});
+goBtn.onclick=()=>{if(dateEl.value){dateEl.dispatchEvent(new Event("change"));}else{randomPick();}};
+function randomPick(){const z=ZOD[Math.floor(Math.random()*ZOD.length)];const el=[...document.querySelectorAll(".sign")].find(s=>s.textContent.includes(z.em));pick(z,el);}
+document.getElementById("again").onclick=()=>{resEl.classList.remove("show");current=null;document.querySelectorAll(".sign").forEach(s=>s.classList.remove("on"));};
+document.getElementById("share").onclick=()=>{const t=current?"Мой гитароскоп: "+current.guitar.brand+" "+current.guitar.model+" — "+current.guitar.finish+" \u00b7 \u2248 "+current.rub+" ("+current.em+" "+current.nm+") \ud83c\udfb8":"";navigator.clipboard.writeText(t).then(()=>{share.textContent="Скопировано \u2713";setTimeout(()=>share.textContent="Скопировать",1400);});};
+function burst(){const c=document.getElementById("confetti");c.innerHTML="";for(let i=0;i<54;i++){const el=document.createElement("i");const x=Math.random()*100;const s=6+Math.random()*9;el.style.left=x+"vw";el.style.width=el.style.height=s+"px";el.style.background="hsl("+Math.random()*360+",90%,60%)";el.style.animationDuration=(2.4+Math.random()*2.2)+"s";el.style.animationDelay=(Math.random()*0.6)+"s";c.appendChild(el);}setTimeout(()=>c.innerHTML="",4600);}
+for(let i=0;i<70;i++){const s=document.createElement("span");s.style.left=Math.random()*100+"vw";s.style.top=Math.random()*100+"vh";s.style.width=s.style.height=(1+Math.random()*2.4)+"px";s.style.animationDelay=Math.random()*3+"s";document.getElementById("stars").appendChild(s);}
 </script>
 </body>
 </html>
