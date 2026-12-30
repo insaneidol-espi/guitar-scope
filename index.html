@@ -26,12 +26,13 @@
   .sign:hover{border-color:rgba(255,92,138,.6);transform:translateY(-2px)}.sign.on{border-color:var(--accent);box-shadow:0 0 0 2px rgba(255,92,138,.25)}
   .result{margin-top:28px;display:none;animation:rise .5s ease both}.result.show{display:block}
   @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-  .guitar-stage{height:230px;display:flex;align-items:flex-end;justify-content:center;position:relative;overflow:hidden;border-radius:16px;margin-bottom:14px}
+  .guitar-stage{position:relative;height:230px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;border-radius:16px;margin-bottom:14px}
   .stage-bg{position:absolute;inset:0;background:radial-gradient(circle at 50% 120%,rgba(255,255,255,.14),rgba(255,255,255,.02) 55%,transparent 80%)}
   .spotlight{position:absolute;width:60%;height:40%;border-radius:50%;filter:blur(70px);opacity:.65;mix-blend-mode:screen;animation:float 6s ease-in-out infinite}
   @keyframes float{50%{transform:translateY(-16px) scale(1.15)}}
   svg.gtr{height:205px;filter:drop-shadow(0 14px 26px rgba(0,0,0,.5));z-index:2}
   .gtr-photo{position:absolute;inset:6px;width:calc(100% - 12px);height:calc(100% - 12px);object-fit:contain;z-index:3;display:none;background:rgba(16,11,25,.35);border-radius:10px}
+  .gtr-photo:not([hidden]) + svg.gtr{display:none}
   .brand{text-align:center;font-size:13px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin:-4px 0 2px}
   .gname{text-align:center;font-size:30px;margin:0;font-weight:700}
   .finish{text-align:center;color:var(--accent);font-weight:600;margin:2px 0 10px}
@@ -47,20 +48,20 @@
   .foot{margin-top:26px;text-align:center;color:var(--muted);font-size:12px;line-height:1.5}
   .confetti{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}.confetti i{position:absolute;top:-8px;animation:fall linear forwards}
   @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
-  @media(max-width:520px){.card{padding:18px}.guitar-stage{height:170px}svg.gtr{height:145px}}
+  @media(max-width:520px){.card{padding:18px}.guitar-stage{height:170px}svg.gtr{height:145px}.gtr-photo{height:calc(100% - 10px);width:calc(100% - 10px);inset:5px}}
 </style>
 </head>
 <body>
 <div class="stars" id="stars"></div>
 <div class="wrap">
   <h1>Гитароскоп</h1>
-  <p class="sub">Электрогитара, которую выбрали для тебя звёзды — теперь с узнаваемым силуэтом модели и ценой в рублях.</p>
+  <p class="sub">Электрогитара, которую выбрали для тебя звёзды — фото реальной модели, узнаваемый силуэт и цена в рублях.</p>
   <div class="card">
     <div class="input-row"><input type="date" id="date" /><button id="go">Узнать</button></div>
     <p class="hint">Не любишь даты — просто выбери знак ниже.</p>
     <div class="signs" id="signs"></div>
     <div class="result" id="result">
-      <div class="guitar-stage" id="stage"><div class="stage-bg"></div><div class="spotlight" id="spot"></div><svg class="gtr" id="gtr" viewBox="0 0 320 205" xmlns="http://www.w3.org/2000/svg"></svg><img class="gtr-photo" id="gtrphoto" hidden="" onerror="this.style.display='none';this.hidden=true"></div>
+      <div class="guitar-stage" id="stage"><div class="stage-bg"></div><div class="spotlight" id="spot"></div><img class="gtr-photo" id="gtrphoto" hidden="" onerror="this.hidden=true;this.style.display='none'"><svg class="gtr" id="gtr" viewBox="0 0 320 205" xmlns="http://www.w3.org/2000/svg"></svg></div>
       <div class="brand" id="brand"></div><h2 class="gname" id="gname"></h2><div class="finish" id="finish"></div>
       <div class="price" id="price"></div>
       <div class="specs" id="specs"></div>
@@ -68,7 +69,7 @@
       <div class="actions"><button class="ghost" id="again">Другой знак</button><button class="ghost" id="share">Скопировать</button></div>
     </div>
   </div>
-  <div class="foot">Развлечение, а не астрономия. Цены ориентировочные (РФ, конец 2026) и зависят от серии, магазина и комплектации. Фото моделей — свободные изображения (CC, агрегатор Openverse; часть — Flickr), Strandberg — рисунок. Любая гитара «твоя», если она звучит в твоих руках. 🎸</div>
+  <div class="foot">Развлечение, а не астрономия. Цены ориентировочные (РФ, конец 2026) и зависят от серии, магазина и комплектации. Фото моделей — свободные изображения (CC, агрегатор Openverse; часть — Flickr), Strandberg — фото (CC) или рисунок. Любая гитара «твоя», если она звучит в твоих руках. 🎸</div>
 </div>
 <div class="confetti" id="confetti"></div>
 <script>
@@ -76,7 +77,7 @@ const ZOD=[
 {key:"ari",em:"♈",nm:"Овен",dates:"21.03–19.04",color:"#ff4d4d",rub:"380 000–620 000 ₽",guitar:{kind:"lp",brand:"Gibson",model:"Les Paul Standard",finish:"«Красный кардинал» — Tobacco Sunburst",body:"Махагони, кленовый топ",neck:"Красное дерево, '50s Rounded",pickups:"2 хамбакера Burstbucker",scale:"628 мм",bridge:"Tone-O-Matic + Stopbar",amp:"Marshall Plexi на полную — рок и хард-рок",why:"Овен — первый знак, чистая энергия и напор. Les Paul не про полутона: тяжёлый корпус, длинный сустейн и звук, который пробивает микс, как Овен пробивает стены."}},
 {key:"tau",em:"♉",nm:"Телец",dates:"20.04–20.05",color:"#e8a33d",rub:"120 000–260 000 ₽",guitar:{kind:"tele",brand:"Fender",model:"Telecaster",finish:"«Золотой мёд» — Butterscotch Blonde",body:"Ясень, одна деталь",neck:"Клён, '60s C",pickups:"Бридж + нэк, single-coil",scale:"648 мм",bridge:"3-пружинный ashtray",amp:"Fender Deluxe Reverb — чистый звон с тёплой серединой",why:"Телец ценит основательность и вещи, которые не ломаются. Telecaster — гитара правды: честный звон, дерево, которое звучит десятилетиями."}},
 {key:"gem",em:"♊",nm:"Близнецы",dates:"21.05–20.06",color:"#6ac4ff",rub:"160 000–270 000 ₽",guitar:{kind:"jazz",brand:"Fender",model:"Jazzmaster",finish:"«Двойная спираль» — Surf Green",body:"Ольха, офсет",neck:"Клён + палисандр, тонкий C",pickups:"Wide single-coil (звон + тёплый нэк)",scale:"648 мм",bridge:"Tremolo Jazzmaster",amp:"Vox AC15 — джейангл и шугейз-туман",why:"Двойственность — твоя природа, и Jazzmaster живёт в двух мирах: яркий панцирный звон на бридже и бархатный нэк. Утром инди-поп, вечером шугейз."}},
-{key:"can",em:"♋",nm:"Рак",dates:"21.06–22.07",color:"#7ad7ff",rub:"320 000–500 000 ₽",guitar:{kind:"falcon",brand:"Gretsch",model:"White Falcon",finish:"«Белая пена» — White, золотой фурнитура",body:"Кленовый полый корпус",neck:"Клён, slim",pickups:"2 Filter'Tron",scale:"628 мм",bridge:"Bigsby B-6",amp:"Fender Twin — прозрачный, как вода",why:"Рак — глубина чувства и память. White Falcon звучит тепло и винтажно: полый корпус дышит, Bigsby качает ноту, как волну."}},
+{key:"can",em:"♋",nm:"Рак",dates:"21.06–22.07",color:"#7ad7ff",rub:"320 000–500 000 ₽",guitar:{kind:"falcon",brand:"Gretsch",model:"White Falcon",finish:"«Белая пена» — White, золотой фурнитура",body:"Кленовый полый корпус",neck:"Клён, slim",pickups:"2 Filter'Tron",scale:"628 мм",bridge:"Bigsby B-6",amp:"Fender Twin — прозрачный, как вода",why:"Рак — глубина чувства и память. White Falcon звучит тепло и винтажно, как пластинка из детства: полый корпус дышит, Bigsby качает ноту, как волну."}},
 {key:"leo",em:"♌",nm:"Лев",dates:"23.07–22.08",color:"#ffb020",rub:"240 000–390 000 ₽",guitar:{kind:"sg",brand:"Gibson",model:"SG",finish:"«Солнечный удар» — Heritage Cherry",body:"Махагони, тонкие рога",neck:"Махагони, тонкий '60s",pickups:"2 хамбакера 490R/490T",scale:"628 мм",bridge:"Tone-O-Matic + Stopbar",amp:"Orange Rockerverb — сцена и дым",why:"Лев выходит на сцену, и зал уже его. SG — гитара рок-звезды: острые рога, красный лак, крик «смотри на меня». Ангус Янг не случайно выбрал именно её."}},
 {key:"vir",em:"♍",nm:"Дева",dates:"23.08–22.09",color:"#7ec87e",rub:"150 000–300 000 ₽",guitar:{kind:"strat",brand:"Fender",model:"Stratocaster",finish:"«Выверенный тон» — Olympic White",body:"Ольха",neck:"Клён + палисандр, Modern C",pickups:"3 single-coil (поз. 2/4 — «стекло»)",scale:"648 мм",bridge:"2-точка тремоло",amp:"Fender '65 Deluxe — точный, как чертёж",why:"Дева ищет совершенство в деталях. Stratocaster — инженерный эталон: выверенный радиус, «стекло» в позициях 2 и 4. Универсальность без компромисса — как и ты."}},
 {key:"lib",em:"♎",nm:"Весы",dates:"23.09–22.10",color:"#c47eff",rub:"110 000–170 000 ₽",guitar:{kind:"rg",brand:"Ibanez",model:"RG550",finish:"«Розовый кварц» — Cosmo Black",body:"Липа, тонкий суперстрат",neck:"5-слойный клён, Wizard",pickups:"HSH — хамбакер + сингл + хамбакер",scale:"648 мм",bridge:"Edge тремоло",amp:"Boss Katana — баланс чистого и драйва",why:"Весы — про равновесие и красоту. RG держит баланс противоположностей: скорость суперстрата и певучий чистый звук, острота и плавность."}},
@@ -102,16 +103,15 @@ const PHOTO={
  falcon:"https://raw.githubusercontent.com/insaneidol-espi/guitar-scope/main/falcon.jpg",
  rg:"https://raw.githubusercontent.com/insaneidol-espi/guitar-scope/main/rg.jpg",
  prs:"https://raw.githubusercontent.com/insaneidol-espi/guitar-scope/main/prs.jpg",
- dane:"https://raw.githubusercontent.com/insaneidol-espi/guitar-scope/main/dane.jpg"
+ dane:"https://raw.githubusercontent.com/insaneidol-espi/guitar-scope/main/dane.jpg",
+ strandberg:"https://raw.githubusercontent.com/insaneidol-espi/guitar-scope/main/boden.jpg"
 };
 function zodiacFromDate(d){const m=d.getMonth()+1,dd=d.getDate(),t=m*100+dd;
  if(t>=321&&t<=419)return"ari";if(t>=420&&t<=520)return"tau";if(t>=521&&t<=620)return"gem";if(t>=621&&t<=722)return"can";if(t>=723&&t<=822)return"leo";if(t>=823&&t<=922)return"vir";if(t>=923&&t<=1022)return"lib";if(t>=1023&&t<=1121)return"sco";if(t>=1122&&t<=1221)return"sag";if(t>=1222||t<=119)return"cap";if(t>=120&&t<=218)return"aqu";if(t>=219&&t<=320)return"pis";return"pis";}
-const byKey=Object.fromEntries(ZOD.map(z=>[z.key,z]));let byKeyTmp=byKey;
+const byKey=Object.fromEntries(ZOD.map(z=>[z.key,z]));
 function pick(z,el){current=z;document.querySelectorAll(".sign").forEach(s=>s.classList.remove("on"));if(el)el.classList.add("on");render(z);resEl.classList.add("show");burst();resEl.scrollIntoView({behavior:"smooth",block:"start"});}
-
 function sh(c,a){const n=parseInt(c.replace("#",""),16);let r=Math.min(255,(n>>16)+a*2.5),g=Math.min(255,((n>>8)&255)+a*2.5),b=Math.min(255,(n&255)+a*2.5);return"#"+((r<<16)|(g<<8)|b).toString(16).padStart(6,"0");}
 function mkCircle(cx,cy,r,fill){return'<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="'+fill+'"/>';}
-
 function path(kind){const P={
  lp:'M 150 62 C 118 56, 66 72, 56 112 L 38 152 C 58 186, 120 197, 160 199 L 172 199 C 212 197, 278 186, 298 152 L 282 112 C 272 68, 218 56, 192 62 Z',
  tele:'M 150 58 C 122 54, 78 66, 64 104 L 48 148 C 64 182, 122 196, 160 198 L 172 198 C 210 196, 274 184, 294 150 L 278 106 C 268 64, 216 54, 192 58 Z',
@@ -126,7 +126,6 @@ function path(kind){const P={
  strandberg:'M 152 56 C 128 52, 84 56, 64 92 L 42 132 C 56 168, 122 188, 162 192 L 172 192 C 212 188, 278 172, 298 140 L 280 96 C 270 62, 216 52, 194 56 Z',
  dane:'M 152 64 C 126 60, 86 66, 66 100 L 44 136 C 60 174, 124 192, 162 195 L 172 195 C 210 192, 274 176, 292 144 L 278 104 C 266 66, 216 60, 194 64 Z'
 };return P[kind]||P.lp;}
-
 function overlay(kind,c){
   let o="";
   if(kind==="lp"){o+='<path d="M 150 62 Q 116 42 94 74" fill="none" stroke="'+c+'" stroke-width="13" stroke-linecap="round"/><path d="M 192 62 Q 226 40 248 72" fill="none" stroke="'+c+'" stroke-width="12" stroke-linecap="round"/><path d="M 156 122 l 44 14 l 8 26 l -62 -20 Z" fill="rgba(255,255,255,.18)" stroke="rgba(255,255,255,.25)"/>';
@@ -156,7 +155,6 @@ function overlay(kind,c){
     o+='<rect x="156" y="126" width="46" height="13" rx="2" fill="#1a1426" stroke="'+c+'"/><rect x="156" y="130" width="46" height="5" fill="#cfd6e8"/>'+mkCircle(180,170,4.5,"#ffd166")+mkCircle(210,170,4.5,"#ffd166");}
   return o;
 }
-
 function guitarSVG(kind,c){
   const base=
    '<defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+sh(c,40)+'"/><stop offset="1" stop-color="'+sh(c,-50)+'"/></linearGradient><linearGradient id="ng" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8c48a"/><stop offset="1" stop-color="#a8864a"/></linearGradient></defs>'+
@@ -169,22 +167,20 @@ function guitarSVG(kind,c){
    overlay(kind,c);
   return '<svg class="gtr" viewBox="0 0 320 205" xmlns="http://www.w3.org/2000/svg">'+base+'</svg>';
 }
-
 function render(z){const g=z.guitar,c=z.color;
  document.getElementById("brand").textContent=g.brand.toUpperCase();
  document.getElementById("gname").textContent=g.model;
  document.getElementById("finish").textContent="Отделка: "+g.finish;
  document.getElementById("price").innerHTML="\u2248 "+z.rub+'<small>электрогитары той же модели, РФ \u00b7 конец 2026 \u00b7 ориентир</small>';
   const ph=document.getElementById("gtrphoto");
-  if(PHOTO[g.kind]&&!ph.dataset.fail){ph.src=PHOTO[g.kind]+"?v=1";ph.hidden=false;ph.style.display="block";} else {ph.hidden=true;ph.style.display="none";}
+  if(PHOTO[g.kind]&&!ph.dataset.fail){ph.src=PHOTO[g.kind]+"?v=3";ph.hidden=false;ph.style.display="block";} else {ph.hidden=true;ph.style.display="none";}
   ph.onerror=function(){ph.hidden=true;ph.style.display="none";ph.dataset.fail="1";};
- document.getElementById("spot").style.background="radial-gradient(circle, "+c+" 0%, transparent 60%)";
- document.getElementById("gtr").innerHTML=guitarSVG(g.kind,c).replace('<svg class="gtr" viewBox="0 0 320 205" xmlns="http://www.w3.org/2000/svg">',"");
- const specEl=document.getElementById("specs");specEl.innerHTML="";
- [["Корпус",g.body],["Гриф",g.neck],["Звукосниматели",g.pickups],["Мензура",g.scale],["Бридж",g.bridge],["Усиление",g.amp],["Цена (\u2248)",z.rub]].forEach(pair=>{const d=document.createElement("div");d.className="spec"+(pair[0]==="Цена (\u2248)"?" price-s":"");d.innerHTML="<div class=\"k\">"+pair[0]+"</div><div class=\"v\">"+pair[1]+"</div>";specEl.appendChild(d);});
- document.getElementById("reading").innerHTML="<span class=\"who\">"+z.em+" "+z.nm+"</span> \u00b7 "+z.dates+"<br><br>"+g.why;}
-
-dateEl.addEventListener("change",e=>{const v=e.target.value;if(!v)return;const [y,m,d]=v.split("-").map(Number);const key=zodiacFromDate(new Date(y,m-1,d));const z=byKeyTmp[key];const el=[...document.querySelectorAll(".sign")].find(s=>s.textContent.includes(z.em));pick(z,el);});
+  document.getElementById("gtr").innerHTML=guitarSVG(g.kind,c).replace('<svg class="gtr" viewBox="0 0 320 205" xmlns="http://www.w3.org/2000/svg>',"");
+  document.getElementById("spot").style.background="radial-gradient(circle, "+c+" 0%, transparent 60%)";
+  const specEl=document.getElementById("specs");specEl.innerHTML="";
+  [["Корпус",g.body],["Гриф",g.neck],["Звукосниматели",g.pickups],["Мензура",g.scale],["Бридж",g.bridge],["Усиление",g.amp],["Цена (\u2248)",z.rub]].forEach(pair=>{const d=document.createElement("div");d.className="spec"+(pair[0]==="Цена (\u2248)"?" price-s":"");d.innerHTML="<div class=\"k\">"+pair[0]+"</div><div class=\"v\">"+pair[1]+"</div>";specEl.appendChild(d);});
+  document.getElementById("reading").innerHTML="<span class=\"who\">"+z.em+" "+z.nm+"</span> \u00b7 "+z.dates+"<br><br>"+g.why;}
+dateEl.addEventListener("change",e=>{const v=e.target.value;if(!v)return;const [y,m,d]=v.split("-").map(Number);const key=zodiacFromDate(new Date(y,m-1,d));const z=byKey[key];const el=[...document.querySelectorAll(".sign")].find(s=>s.textContent.includes(z.em));pick(z,el);});
 goBtn.onclick=()=>{if(dateEl.value){dateEl.dispatchEvent(new Event("change"));}else{randomPick();}};
 function randomPick(){const z=ZOD[Math.floor(Math.random()*ZOD.length)];const el=[...document.querySelectorAll(".sign")].find(s=>s.textContent.includes(z.em));pick(z,el);}
 document.getElementById("again").onclick=()=>{resEl.classList.remove("show");current=null;document.querySelectorAll(".sign").forEach(s=>s.classList.remove("on"));};
